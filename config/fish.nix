@@ -224,19 +224,34 @@
         '';
       };
       copy_aoc_template = {
-        description = "Prepare AOC file for the current day next day (next from 7 a.m.)";
+        description = "Prepare the AoC files for today, or for tomorrow from 7 a.m. on";
         body = ''
-          set day (if test (date +%-H) -gt 6
-            echo (date -v+1d +%d)
-          else
-            echo (date +%d)
-          end)
-          cp src/template.rs src/day$day.rs && sed -i "" s/01/$day/g src/day$day.rs && touch input/day$day.txt
+          if not test -f src/template.rs
+              echo "copy_aoc_template: no src/template.rs here, run it in a year folder" >&2
+              return 1
+          end
+          set -l day (date +%d)
+          if test (date +%-H) -gt 6
+              set day (date -v+1d +%d)
+          end
+          if test -e src/day$day.rs
+              echo "copy_aoc_template: src/day$day.rs already exists" >&2
+              return 1
+          end
+          command cp src/template.rs src/day$day.rs
+          and sed -i "" "s/01/$day/g" src/day$day.rs
+          and touch input/day$day.txt
+          and echo "pub mod day$day;" >> src/lib.rs
         '';
       };
       download_aoc_input = {
-        description = "Download the current day's AOC input";
-        body = "curl https://adventofcode.com/$(date +%Y)/day/$(date +%-d)/input -o input/day$(date +%d).txt --cookie ~/.COOKIE --user-agent 'shrugalic (Github) via curl'";
+        description = "Download today's AoC input";
+        body = ''
+          curl --fail https://adventofcode.com/(date +%Y)/day/(date +%-d)/input \
+            -o input/day(date +%d).txt \
+            --cookie "session=$(cat ~/.aoc-session)" \
+            --user-agent 'shrugalic (Github) via curl'
+        '';
       };
       hunk-walk = {
         description = "Review each commit of a jj revset in hunk, oldest first";
