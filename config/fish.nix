@@ -115,7 +115,7 @@
       gds = "git diff --staged";
       gf = "git fetch";
       gl = "git log --graph --oneline --decorate";
-      glp = "git prettylog";
+      gmsg = "git show -s";
       gp = "git pull";
       gpf = "git push --force-with-lease";
       gph = "git push";

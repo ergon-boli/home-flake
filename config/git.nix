@@ -37,6 +37,7 @@
       ds = "diff --staged";
       f = "fetch";
       l = "log --graph --oneline --decorate";
+      msg = "show -s";
       p = "pull";
       pf = "push --force-with-lease";
       ph = "push";
